@@ -19,6 +19,10 @@ if (/[\n\r]/.test(ENTRY)) {
 if (!/^[\x20-\x7E]*$/.test(ENTRY)) {
   throw new Error("ENTRY must be printable ASCII only");
 }
+// No leading or trailing whitespace: the gate counts every character.
+if (ENTRY !== ENTRY.trim()) {
+  throw new Error("ENTRY must not have leading or trailing whitespace");
+}
 
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
@@ -34,4 +38,8 @@ if (Buffer.byteLength(back, "utf8") !== Buffer.byteLength(ENTRY, "utf8")) {
 }
 if (back.endsWith("\n") || back.endsWith("\r")) {
   throw new Error("entry.txt has a trailing newline");
+}
+// The written file must still be exactly one line.
+if (back.split("\n").length !== 1) {
+  throw new Error("entry.txt must be a single line");
 }
